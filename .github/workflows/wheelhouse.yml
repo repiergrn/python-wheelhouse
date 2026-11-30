@@ -27,5 +27,5 @@ jobs:
       - name: Upload ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: python-offline-pack
+          name: ${{ inputs.module }}
           path: wheelhouse/
