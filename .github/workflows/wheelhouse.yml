@@ -24,6 +24,27 @@ jobs:
         run: |
           python -m pip download --only-binary=:all: -d wheelhouse -- "$env:PACKAGE"
 
+      - name: Create installer
+        env:
+          PACKAGE: ${{ inputs.module }}
+        run: |
+          if ($env:PACKAGE -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]*$') {
+            throw "Invalid package name"
+          }
+          @"
+          @echo off
+          title Installation $env:PACKAGE
+          cd /d "%~dp0"
+          echo Installation de $env:PACKAGE...
+          py -m pip install --no-index --find-links=. $env:PACKAGE
+          if errorlevel 1 (
+              echo ERREUR : Installation echouee.
+          ) else (
+              echo Installation terminee avec succes !
+          )
+          pause
+          "@ | Set-Content wheelhouse/install.bat -Encoding ascii
+
       - name: Upload ZIP
         uses: actions/upload-artifact@v4
         with:
